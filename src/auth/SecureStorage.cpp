@@ -54,7 +54,18 @@ bool SecureStorage::saveToken(const std::wstring& service, const std::wstring& t
     wchar_t appDataPath[MAX_PATH];
     if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_APPDATA, nullptr, 0, appDataPath))) {
         std::wstring secureDir = std::wstring(appDataPath) + L"\\Answered\\secure";
-        CreateDirectoryW(secureDir.c_str(), nullptr);
+        // Create every missing parent: on a fresh Windows profile
+        // %APPDATA%\Answered does not exist yet (CreateDirectoryW only
+        // creates the leaf).
+        std::error_code directoryError;
+        std::filesystem::create_directories(std::filesystem::path(secureDir),
+                                            directoryError);
+        if (directoryError) {
+            Logger::get().error("Failed to create the secure storage directory: " +
+                directoryError.message());
+            LocalFree(encryptedBlob.pbData);
+            return false;
+        }
 
         std::wstring tokenFile = secureDir + L"\\" + service + L".dat";
         
