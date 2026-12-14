@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------------------
+# Build output
+# Root-anchored: third_party/WebView2/build/native is a required SDK folder
+# and must never be ignored.
+# ---------------------------------------------------------------------------
+/build/
+/out/
+/Release/
+/Debug/
+/x64/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CPackConfig.cmake
+CPackSourceConfig.cmake
+CTestTestfile.cmake
+*.vcxproj
+*.vcxproj.filters
+*.sln
+*.tlog
+*.lastbuildstate
+*.dir/
+/ALL_BUILD.vcxproj*
+/ZERO_CHECK.vcxproj*
+/RUN_TESTS.vcxproj*
+/PACKAGE.vcxproj*
+
+# ---------------------------------------------------------------------------
+# IDE and user state
+# ---------------------------------------------------------------------------
+.vs/
+.vscode/
+*.user
+*.suo
+imgui.ini
+
+# ---------------------------------------------------------------------------
+# Compiled objects and symbols
+# ---------------------------------------------------------------------------
+*.pdb
+*.ilk
+*.obj
+*.idb
+*.exp
+
+# ---------------------------------------------------------------------------
+# Logs, dumps and temporary files
+# ---------------------------------------------------------------------------
+*.log
+*.tmp
+*.bak
+*.dmp
+*.zip
+
+# ---------------------------------------------------------------------------
+# Secrets and local application data
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+settings.json
+secure/
+*.db
+*.sqlite
+*.sqlite3
+answered.log

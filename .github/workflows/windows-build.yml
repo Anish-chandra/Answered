@@ -1,0 +1,44 @@
+name: Windows Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test (x64 Release)
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure CMake
+        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build test target
+        run: cmake --build build --config Release --target AiEngineTests --parallel 2
+
+      - name: Build application target
+        run: cmake --build build --config Release --target Answered --parallel 2
+
+      - name: Run automated tests
+        shell: pwsh
+        run: |
+          .\build\Release\AiEngineTests.exe
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "AiEngineTests failed with exit code $LASTEXITCODE"
+            exit $LASTEXITCODE
+          }

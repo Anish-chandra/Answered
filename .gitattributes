@@ -1,0 +1,31 @@
+# Normalize text files to LF in the repository; Windows tools still work
+# because Git converts on checkout when core.autocrlf is enabled.
+* text=auto
+
+*.cpp   text
+*.c     text
+*.h     text
+*.hpp   text
+*.md    text
+*.txt   text
+*.yml   text
+*.yaml  text
+*.json  text
+*.cmake text
+CMakeLists.txt text
+*.py    text
+*.ps1   text
+*.bat   text eol=crlf
+
+# Binary assets are never converted or diffed as text.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.bmp   binary
+*.ico   binary
+*.dll   binary
+*.exe   binary
+*.lib   binary
+*.pfx   binary
+*.zip   binary
