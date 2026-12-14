@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     name: Build and test (x64 Release)
@@ -20,13 +24,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up MSVC developer environment
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
-
       - name: Configure CMake
-        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -A x64
 
       - name: Build test target
         run: cmake --build build --config Release --target AiEngineTests --parallel 2
@@ -37,8 +36,20 @@ jobs:
       - name: Run automated tests
         shell: pwsh
         run: |
-          .\build\Release\AiEngineTests.exe
-          if ($LASTEXITCODE -ne 0) {
-            Write-Error "AiEngineTests failed with exit code $LASTEXITCODE"
-            exit $LASTEXITCODE
+          $output = & .\build\Release\AiEngineTests.exe 2>&1
+          $code = $LASTEXITCODE
+          $output | Tee-Object -FilePath test-results.txt
+          if ($code -ne 0) {
+            Write-Error "AiEngineTests failed with exit code $code"
+            exit $code
           }
+          Write-Host "AiEngineTests passed (exit code 0)"
+
+      - name: Upload test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-engine-test-output
+          path: test-results.txt
+          if-no-files-found: ignore
+          retention-days: 14

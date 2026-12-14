@@ -1,444 +1,578 @@
-# Answered
+<p align="center">
+  <img src="assets/banners/answered-hero.gif" alt="Answered - animated hero banner" width="860" />
+</p>
 
-**A native Windows AI assistant built with C++20, Win32, Dear ImGui, and DirectX 11.**
+<h1 align="center">Answered</h1>
 
-Answered is a desktop AI workspace for Windows. It combines multi-provider AI chat, document understanding, an embedded WebView2 browser, screen capture and inspection, and interview practice/coaching audio tools in a dual-window interface: a full Dashboard plus a compact floating Assistant.
+<p align="center">
+  <b>Your native Windows AI workspace.</b><br/>
+  <sub>Chat · seven LLM providers · embedded browser · Snip &amp; Inspect · interview audio</sub>
+</p>
 
-> **Project status:** Phase 10 - Interview Audio. The application builds and its automated test suite passes; several interactive and live-service behaviors are still verified only manually or not yet tested. See [Verification status](#verification-status).
+<p align="center">
+  <a href="https://github.com/Anish-chandra/Answered/actions/workflows/windows-build.yml">
+    <img src="https://github.com/Anish-chandra/Answered/actions/workflows/windows-build.yml/badge.svg" alt="Windows Build" />
+  </a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4" alt="Platform: Windows 10/11 x64" />
+  <img src="https://img.shields.io/badge/C%2B%2B-20-00599C" alt="C++20" />
+  <img src="https://img.shields.io/badge/UI-Dear%20ImGui-2E86AB" alt="Dear ImGui" />
+  <img src="https://img.shields.io/badge/graphics-DirectX%2011-107C10" alt="DirectX 11" />
+  <img src="https://img.shields.io/badge/browser-WebView2-0C59A4" alt="WebView2" />
+  <img src="https://img.shields.io/badge/audio-WASAPI-8A2BE2" alt="WASAPI" />
+  <img src="https://img.shields.io/badge/license-not%20yet%20selected-lightgrey" alt="License not yet selected" />
+</p>
 
-[![Windows Build](https://github.com/Anish-chandra/Answered/actions/workflows/windows-build.yml/badge.svg)](https://github.com/Anish-chandra/Answered/actions/workflows/windows-build.yml)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)
-![Language](https://img.shields.io/badge/C%2B%2B-20-00599C)
-![UI](https://img.shields.io/badge/UI-Dear%20ImGui-2E86AB)
-![Graphics](https://img.shields.io/badge/graphics-DirectX%2011-107C10)
-![License](https://img.shields.io/badge/license-not%20yet%20selected-lightgrey)
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#build">Build</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#testing">Testing</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Anish-chandra/Answered">
+    <img src="https://img.shields.io/github/stars/Anish-chandra/Answered?style=for-the-badge&logo=github&label=Stars" alt="GitHub stars" />
+  </a>
+  <a href="https://github.com/Anish-chandra/Answered/commits/main">
+    <img src="https://img.shields.io/github/last-commit/Anish-chandra/Answered?style=for-the-badge&logo=git&label=Last%20commit" alt="Last commit" />
+  </a>
+</p>
 
 ---
 
+<a name="overview"></a>
+## Product overview
+
+Answered is a native Windows desktop AI assistant and a set of Windows power tools in one application. It runs as **two independent windows** - a full Dashboard and a compact floating Assistant - each rendered by its own Dear ImGui context and DirectX 11 swap chain.
+
+| What it gives you | Why it matters |
+|---|---|
+| Multi-provider AI chat | Use whichever model/account you have: OpenAI, Groq, DeepSeek, Z.ai, Ollama, Anthropic, Gemini |
+| Embedded browser | Read documentation or a web app without leaving the Assistant |
+| Snip & Inspect | Ask about *another application's window* without manually copying screenshots or text |
+| Interview Mode & Audio | Practice interviews and, with consent, capture interviewer/system audio separately from your microphone |
+
+<a name="demo"></a>
+## Animated product demonstration
+
+<p align="center">
+  <img src="assets/demos/assistant-tour.gif" alt="Assistant switching between Chat and Browser" width="420" />
+</p>
+
+<p align="center"><sub>Genuine capture of the floating Assistant switching Chat ↔ Browser. More demonstrations are listed in <a href="assets/screenshots/README.md">assets/screenshots/README.md</a>.</sub></p>
+
+<a name="toc"></a>
 ## Table of contents
 
-- [Product overview](#product-overview)
-- [Screenshots and demonstrations](#screenshots-and-demonstrations)
-- [Core features](#core-features)
+- [Features](#features)
+- [Screenshots](#screenshots)
 - [Dashboard](#dashboard)
-- [Floating Assistant](#floating-assistant)
-- [AI engine architecture](#ai-engine-architecture)
-- [Supported AI providers](#supported-ai-providers)
-- [AI profiles and system prompts](#ai-profiles-and-system-prompts)
-- [Conversation management](#conversation-management)
-- [Document attachments and extraction](#document-attachments-and-extraction)
-- [Context and personalization](#context-and-personalization)
-- [Embedded browser](#embedded-browser)
-- [Snip and Inspect](#snip-and-inspect)
-- [Interview Mode and audio architecture](#interview-mode-and-audio-architecture)
-- [Audio engines and transcription providers](#audio-engines-and-transcription-providers)
-- [System requirements](#system-requirements)
-- [Technology stack](#technology-stack)
-- [Project architecture](#project-architecture)
+- [Floating Assistant](#assistant)
+- [Seven AI providers](#providers)
+- [AI profiles & system prompts](#profiles)
+- [Conversation management](#conversations)
+- [Document attachments](#attachments)
+- [Context & personalization](#context)
+- [Embedded WebView2 browser](#browser)
+- [Snip & Inspect](#snip)
+- [Interview Mode](#interview)
+- [WASAPI audio architecture](#wasapi)
+- [Whisper & Moonshine transcription](#transcription)
+- [Keyboard shortcuts](#shortcuts)
+- [Technology stack](#stack)
+- [System requirements](#requirements)
+- [Architecture](#architecture)
 - [Installation](#installation)
-- [Build instructions](#build-instructions)
-- [Configuration and API credentials](#configuration-and-api-credentials)
-- [Keyboard shortcuts](#keyboard-shortcuts)
-- [Privacy and security](#privacy-and-security)
-- [Testing and verification](#testing-and-verification)
-- [Verification status](#verification-status)
-- [Known limitations](#known-limitations)
+- [Build](#build)
+- [Configuration](#configuration)
+- [Privacy & security](#security)
+- [Testing & verification](#testing)
+- [Known limitations](#limitations)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
 - [Acknowledgements](#acknowledgements)
 
----
+<a name="features"></a>
+## Features
 
-## Product overview
+<table>
+<tr>
+<td width="50%" valign="top">
 
-Answered is a general-purpose AI assistant and a set of Windows power tools:
+### 💬 AI Chat
+- Seven provider integrations
+- Streaming answers with **Stop**
+- Regenerate / Continue / Retry
+- Markdown rendering & copy
+- Profiles and system prompts
 
-- **Chat** with seven AI provider integrations, profiles, system prompts, streaming, cancellation, regeneration, export and attachments.
-- **Browser**: a WebView2 browser inside both the Dashboard and the floating Assistant.
-- **Snip**: pick an external application window, capture it, preview it, and attach the PNG to your question.
-- **Inspect**: pick an external window and extract bounded UI Automation text (password fields excluded) as context.
-- **Interview Mode**: practice interviews, a live transcript with separate Interviewer/You speakers, question detection, AI answer suggestions, and saved sessions.
-- **Audio**: dual-source WASAPI capture (microphone + system loopback), Whisper transcription through Groq or OpenAI, and interviewer-only question routing.
+</td>
+<td width="50%" valign="top">
 
-Everything runs locally except the AI and transcription requests you explicitly send to the providers you configure.
+### 🖥️ Native Desktop
+- Win32 + Dear ImGui + DirectX 11
+- Dual-window Dashboard & Assistant
+- Tray icon and global hotkeys
+- Opacity / always-on-top
+- DPI-aware layout
 
-## Screenshots and demonstrations
+</td>
+</tr>
+<tr>
+<td valign="top">
 
-Genuine application screenshots are not yet checked in. The repository contains
-[`assets/screenshots/`](assets/screenshots/README.md) describing exactly which screenshots are needed and how to add them.
+### 📎 Documents
+- TXT, MD, CSV, TSV, JSON, XML, YAML, TOML, INI, LOG, SQL, source code
+- PDF text and DOCX extraction
+- PNG/JPEG/BMP/WebP images kept as binary
+- Context preview and budgeting
 
-No stock images are used as product screenshots.
+</td>
+<td valign="top">
 
-## Core features
+### 🎙️ Interview & Audio
+- Dual-source WASAPI capture (mic + loopback)
+- Whisper via Groq → OpenAI fallback
+- Local Moonshine path
+- Interviewer-only question routing
+- Consent-gated live sessions
 
-| Feature | Status |
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🌐 Browser
+- WebView2 in Dashboard and Assistant
+- Back / forward / reload / stop
+- http(s)-only navigation
+- Separate browser profiles per window
+
+</td>
+<td valign="top">
+
+### ✂️ Snip & Inspect
+- Explicit external-window picker
+- Real image preview + Retake/Confirm/Cancel
+- Bounded UI Automation inspection
+- Password fields excluded
+- No automatic sending
+
+</td>
+</tr>
+</table>
+
+<a name="screenshots"></a>
+## Screenshots
+
+| Dashboard overview | Floating Assistant |
 |---|---|
-| Multi-provider AI chat with streaming | Implemented, automated-tested (engine + providers) |
-| Seven provider integrations | Implemented; live availability depends on your account |
-| AI profiles and system prompts | Implemented, automated-tested |
-| Conversation history, search, export, pin/archive | Implemented, automated-tested |
-| Document attachments (text, PDF, DOCX, images) | Implemented, automated-tested |
-| Context budgeting and personalization | Implemented, automated-tested |
-| Dual-window Dashboard + floating Assistant | Implemented, runtime-verified |
-| System tray and configurable global hotkeys | Implemented; hotkey registration runtime-verified |
-| Embedded WebView2 browser (both windows) | Implemented; Assistant browser runtime-verified |
-| Snip external-window capture with preview | Implemented; capture engine automated-tested |
-| Inspect external window (bounded UI Automation) | Implemented; in-process automated-tested |
-| Interview Mode (practice, live transcript, suggestions) | Implemented; pure components automated-tested |
-| WASAPI microphone + system loopback capture | Implemented; device enumeration automated-tested |
-| Whisper transcription (Groq/OpenAI fallback) | Implemented; HTTP path mock-tested |
-| Moonshine local transcription | Implemented via a managed worker; requires Python package + model |
+| <img src="assets/screenshots/dashboard-overview.png" alt="Dashboard overview" width="520" /> | <img src="assets/screenshots/assistant-chat.png" alt="Floating Assistant chat" width="260" /> |
 
+<p align="center"><img src="assets/screenshots/assistant-browser.png" alt="Assistant browser section" width="300" /></p>
+
+<details>
+<summary><b>Which authentic screenshots are still needed?</b></summary>
+
+`assets/screenshots/README.md` lists every required capture (Chat, Browser with a loaded page, Snip preview, Inspect preview, Interview Mode, Audio, Settings/Hotkeys, Modules). Screenshots must be genuine, redacted, and captured from the running application - never stock images or generated fakes.
+
+</details>
+
+<a name="dashboard"></a>
 ## Dashboard
 
-The Dashboard is the main window: a sidebar with Dashboard, Conversations, Modules, Devices, Browser, Settings and About, plus a hosted content area.
+The main window: a sidebar (Dashboard, Conversations, Modules, Devices, Browser, Settings, About) and a hosted content area.
 
-- **Dashboard overview**: four responsive status cards (Application, Conversations, Browser, Modules) and quick actions.
-- **Conversations**: list, search, rename, delete with confirmation, pin/archive, clear, copy and Markdown/TXT export.
-- **Modules**: a consolidated navigation area for System Info, Platforms, Compatibility, Processes, Windows, Network, Authentication and Logs. These eight screens are intentionally no longer shown on the Dashboard overview itself.
-- **Devices / Browser / Settings / About**: device monitors, the Dashboard WebView2 browser, application settings (appearance, window, AI providers, AI defaults, personalization, hotkeys, logging) and project information.
+- **Overview** - responsive status cards and quick actions.
+- **Conversations** - manage saved sessions with search, rename, pin, archive, export, delete.
+- **Modules** - System Info, Platforms, Compatibility, Processes, Windows, Network, Authentication and Logs are consolidated here rather than cluttering the overview.
+- **Devices / Browser / Settings / About** - device monitors, the Dashboard WebView2 browser, application settings (appearance, AI, personalization, hotkeys) and project information.
 
+<a name="assistant"></a>
 ## Floating Assistant
 
-A second top-level window with its own DirectX 11 swap chain and ImGui context. It is independent from the Dashboard and hosts four tabs:
+A second top-level window with its own render context, showing four tabs:
 
-- **Chat**: transcript, composer, attachments, Snip/Inspect, provider configuration, context preview and generation settings.
-- **Browser**: a second WebView2 instance (separate user-data folder) with an address bar and navigation controls.
-- **Interview Mode**: profile/context, live transcript, question detection, AI suggestions, practice and interview settings.
-- **Audio**: dual-source recording, transcription log, AI suggestions and audio settings.
+- **Chat** - conversation, composer, attachments, Snip/Inspect, context preview, provider configuration.
+- **Browser** - a WebView2 surface with its own address bar and navigation controls.
+- **Interview Mode** - interview context, live transcript, question detection, AI suggestions, practice and settings.
+- **Audio** - dual-source recording, transcription log, AI suggestions and audio settings.
 
-Window geometry, opacity and always-on-top are persisted separately from the Dashboard.
+<a name="providers"></a>
+## Seven AI providers
 
-## AI engine architecture
-
-`AiEngine` is an asynchronous, provider-independent request engine:
-
-- One worker thread executes one request at a time.
-- The UI submits requests, cancels them and drains ordered stream events; the worker never touches ImGui.
-- Providers translate a common `Request` into their HTTP format and parse their streaming response (SSE for OpenAI-compatible/Anthropic/Gemini, NDJSON for Ollama).
-- Cancellation is cooperative through a `CancellationToken`; the HTTP layer aborts blocking WinHTTP calls.
-- API keys come from a DPAPI-backed credential store, never from the request body or logs.
-
-## Supported AI providers
-
-| Provider | Integration | Notes |
+| Provider | Transport | Default endpoint |
 |---|---|---|
-| OpenAI | `src/ai/providers/OpenAiProvider.cpp` | Chat Completions |
-| Groq | `src/ai/providers/GroqProvider.cpp` | OpenAI-compatible |
-| DeepSeek | `src/ai/providers/DeepSeekProvider.cpp` | OpenAI-compatible |
-| Z.ai | `src/ai/providers/ZaiProvider.cpp` | OpenAI-compatible |
-| Ollama | `src/ai/providers/OllamaProvider.cpp` | Local server, no API key |
-| Anthropic | `src/ai/providers/AnthropicProvider.cpp` | Messages API |
-| Gemini | `src/ai/providers/GeminiProvider.cpp` | GenerateContent streaming |
+| OpenAI | HTTPS / SSE | `api.openai.com` |
+| Groq | HTTPS / SSE | `api.groq.com` |
+| DeepSeek | HTTPS / SSE | `api.deepseek.com` |
+| Z.ai | HTTPS / SSE | `api.z.ai` |
+| Ollama | local HTTP / NDJSON | `localhost:11434` |
+| Anthropic | HTTPS / SSE | `api.anthropic.com` |
+| Gemini | HTTPS / SSE | `generativelanguage.googleapis.com` |
 
-Each provider is exercised by automated tests against local mock servers or in-process mocks. **Live provider calls have not been verified for all seven providers**; behavior depends on your account, model access and network.
+<details>
+<summary><b>Provider honesty notes</b></summary>
 
-## AI profiles and system prompts
+- All seven adapters are implemented and covered by automated request/stream tests against mocks.
+- Live calls are **not verified for all seven providers** - that depends on your account, model access and network.
+- Vision (image input) support is decided per model, not per provider name. Groq and DeepSeek currently advertise no vision models; Gemini, Anthropic, OpenAI, Z.ai and Ollama use conservative allow-lists.
+- Ollama needs no API key; every other provider uses a DPAPI-protected key.
 
-Profiles bundle a name, system prompt and defaults. Profiles are managed by `AiProfileManager`, persisted in settings.json and selectable per conversation. System prompts can be edited per profile.
+</details>
 
+<a name="profiles"></a>
+## AI profiles & system prompts
+
+Profiles bundle a name, a system prompt and defaults (`AiProfileManager`). They persist in `settings.json`, can be switched per conversation, and feed `SystemPromptBuilder` for every request.
+
+<a name="conversations"></a>
 ## Conversation management
 
-`ConversationManager` owns the conversation collection and the active id:
+`ConversationManager` owns conversations and the active id: create, switch, rename, clear, delete with confirmation, pin, archive, search, per-conversation overrides, rolling summaries, atomic persistence and Markdown/TXT export.
 
-- Create, switch, rename, clear, delete (with confirmation), pin, archive and search.
-- Per-conversation provider/model/generation overrides.
-- Rolling summaries.
-- Atomic persistence through `ConfigManager`.
-- Markdown/TXT export through `ConversationExporter`.
+<a name="attachments"></a>
+## Document attachments
 
-## Document attachments and extraction
+<details>
+<summary><b>Supported formats, limits and honest caveats</b></summary>
 
-Attached documents are extracted into bounded text by `DocumentExtractor`:
+- Text/config/source: TXT, MD, CSV, TSV, JSON, XML, YAML, TOML, INI, LOG, SQL and common programming languages.
+- PDF: lightweight text scan (complex or compressed PDFs may yield little text).
+- DOCX: lightweight XML text extraction.
+- Images: PNG, JPEG, BMP, WebP - preserved as binary data with MIME type and dimensions, never as a path.
+- Limits: 5 MiB per file, bounded extracted text, maximum attachment count.
+- Attached text is treated as untrusted data and delimiter collisions are neutralized.
 
-- Plain text and source/config formats (TXT, MD, CSV, TSV, JSON, XML, YAML, TOML, INI, LOG, SQL and common languages).
-- PDF (lightweight text scan) and DOCX (lightweight XML text).
-- Images (PNG, JPEG, BMP, WebP) are preserved as binary image data with sniffed MIME type and dimensions - never sent as a file path.
-- Limits: 5 MiB per file, bounded text length, maximum attachment count.
+</details>
 
-PDF/DOCX extraction is intentionally lightweight and may not handle complex or compressed documents.
+<a name="context"></a>
+## Context & personalization
 
-## Context and personalization
+`ContextBuilder` plans every request layer against a token budget: system instructions, current prompt, personalization, attachments, conversation summary and history. The Context Preview shows exactly what will be sent. Personalization (resume, skills, project background, custom instructions) is local and only included when enabled.
 
-- `ContextBuilder` plans and budgets each request layer: system instructions, current prompt, personalization, attachments, summary and history marker.
-- The Context Preview shows exactly what will be sent.
-- Personalization (resume, skills, project background, custom instructions) is stored locally and only included when enabled.
-- History is capped and summarized when it does not fit the budget.
+<a name="browser"></a>
+## Embedded WebView2 browser
 
-## Embedded browser
+- Present in both the Dashboard and the floating Assistant.
+- Only `http://` and `https://` are accepted; `javascript:`, `file:`, `data:` and similar schemes are rejected.
+- Back, forward, reload and stop controls.
+- Each window uses its own WebView2 user-data folder, avoiding environment conflicts.
+- The native browser surface is hidden whenever an Assistant popup, preview or another tab could overlap it.
+- Initialization is asynchronous and never blocks the UI thread; failures are shown with their HRESULT and a Retry action.
 
-- WebView2 in the Dashboard (Browser screen) and in the Assistant (Browser tab).
-- Restricted to `http://` and `https://`; other schemes are rejected.
-- Back, forward, reload, stop, address bar.
-- The Assistant browser uses a separate WebView2 user-data folder from the Dashboard browser.
-- The native WebView2 surface is hidden when another Assistant tab, popup or capture preview is shown.
+<a name="snip"></a>
+## Snip & Inspect
 
-## Snip and Inspect
+<details open>
+<summary><b>Explicit external-window capture</b></summary>
 
-**Snip** lets you explicitly choose an external window:
+1. Press **Snip** in Chat.
+2. Choose an external window from the picker. Answered's own windows are excluded by process id.
+3. The HWND is revalidated immediately before capture.
+4. Capture uses `PrintWindow` on the selected window only - there is no screen-derived fallback that could contain Answered or another window.
+5. The real image is previewed with **Retake / Confirm / Cancel**.
+6. Confirm attaches the PNG to the composer. Nothing is transmitted until you press **Send**.
 
-1. Press Snip in Chat.
-2. Pick from enumerated external windows (Answered's own windows are excluded).
-3. The selection is revalidated immediately before capture.
-4. The window is rendered with `PrintWindow` (no screen-derived fallback that could include another window).
-5. The actual image is previewed; Retake / Confirm / Cancel.
-6. Confirm attaches the PNG to the composer - nothing is sent until you press Send.
+**Inspect** uses the same picker and extracts bounded UI Automation text (depth, node and character limits, timeout; password and credential controls excluded). Confirmed text becomes a removable attachment.
 
-**Inspect** uses the same picker and extracts bounded UI Automation information (depth, node count, character count and time limits; password/sensitive controls excluded, nothing auto-submitted).
+</details>
 
-## Interview Mode and audio architecture
+<a name="interview"></a>
+## Interview Mode
+
+<details>
+<summary><b>Practice, live coaching and session storage</b></summary>
+
+- **Practice** - the AI acts as interviewer, you answer by text or microphone, and the AI evaluates correctness, clarity and completeness with strengths and improvements.
+- **Live coaching** - with an explicit consent acknowledgement, system audio (interviewer) and microphone (you) are transcribed separately, questions are detected, and suggestions are generated manually or automatically.
+- Sessions are saved through the existing `ConversationManager` as conversations with structured entries, reviewable/exportable/deletable from the Dashboard.
+- Raw audio is never stored.
+
+</details>
+
+<a name="wasapi"></a>
+## WASAPI audio architecture
 
 ```mermaid
 flowchart LR
-    A[Microphone eCapture] --> C[WasapiAudioCapture]
-    B[System audio loopback eRender] --> C
-    C --> D[PcmConverter 16 kHz mono]
-    D --> E[UtteranceSegmenter RMS VAD]
-    E --> F[WhisperTranscriber]
-    F --> G[AudioSession routing]
-    G --> H[QuestionDetector]
-    H --> I[AiEngine answer suggestion]
-    I --> J[Chat view]
+    MIC[Microphone eCapture] --> CAP[WasapiAudioCapture]
+    SYS[System audio eRender + LOOPBACK] --> CAP
+    CAP --> PCM[PcmConverter 16 kHz mono int16]
+    PCM --> VAD[UtteranceSegmenter RMS VAD]
+    VAD --> Q[Utterance queue]
+    Q --> WH[WhisperTranscriber]
+    WH --> RT[AudioSession routing]
+    RT --> QD[QuestionDetector]
+    QD --> AI[AiEngine]
+    AI --> CHAT[Chat view]
 ```
 
-- **Separate streams**: the interviewer comes from system playback (loopback), you from the microphone. They are never mixed before transcription.
-- **Local VAD**: RMS segmentation with a selectable silence threshold (1.0 / 1.8 / 2.5 / 3.5 s), maximum utterance duration and memory caps.
-- **Interviewer-only routing**: only interviewer utterances run question detection and create AI requests; your microphone transcript is logged only.
-- **Interview Mode** additionally provides a practice workflow, context/profile editor, saved sessions (via ConversationManager), and a local Moonshine transcription path.
-- **Consent**: live coaching requires an explicit consent acknowledgement in settings; the recording state is always visible with Pause and Stop.
+- Shared-mode capture, event-driven, one worker thread per stream with its own COM apartment.
+- Mix format (float32/int16, any rate/channels) converted to 16 kHz mono.
+- RMS voice activity detection with a selectable silence threshold (1.0 / 1.8 / 2.5 / 3.5 s), maximum utterance length and buffer caps.
+- The two sources are never merged into one unidentified stream.
+- Shutdown order: reject new work → cancel → stop clients → join workers → release COM.
 
-## Audio engines and transcription providers
+<a name="transcription"></a>
+## Whisper & Moonshine transcription
 
-| Engine | Where | Status |
+| Engine | Type | Status |
 |---|---|---|
-| WASAPI shared-mode capture (mic + loopback) | `src/audio/WasapiAudioCapture.cpp` | Implemented; enumeration automated-tested; live capture not tested in CI |
-| Whisper via Groq (`whisper-large-v3-turbo`) | `src/audio/WhisperTranscriber.cpp` | Implemented; HTTP path mock-tested |
-| Whisper via OpenAI (`whisper-1`) | `src/audio/WhisperTranscriber.cpp` | Implemented; HTTP path mock-tested |
-| Gemini transcription | - | Not supported; explicit error |
-| Moonshine (local, via Python worker) | `src/interview/MoonshineProvider.cpp` + `tools/moonshine_worker.py` | Implemented; requires `pip install moonshine-voice` and a model |
+| Groq Whisper (`whisper-large-v3-turbo`) | Cloud | Implemented, mock-tested |
+| OpenAI Whisper (`whisper-1`) | Cloud | Implemented, mock-tested |
+| Gemini | Cloud | Not supported (clear error) |
+| Moonshine via `moonshine-voice` | Local | Implemented worker client; needs Python package + model |
 
-Language options: English (US) `en`, English (India) (sent as `en`), Hindi `hi` where supported, and auto-detect.
+<details>
+<summary><b>Provider fallback rules</b></summary>
 
-## System requirements
+- Default order: Groq → OpenAI. A preferred provider can be selected.
+- Fallback happens on network errors, timeouts, HTTP 429 and 5xx.
+- Authentication failures (401/403) are shown to the user instead of silently falling back to another provider.
+- Keys come from the DPAPI credential store and are never logged or displayed.
 
-- **OS**: Windows 10 or Windows 11, x64. The project is developed and verified on Windows 11 x64 with Windows SDK 10.0.26100; other configurations are not verified.
-- **Build**: Visual Studio 2022 (MSVC v143), CMake 3.21+, Windows SDK.
-- **Runtime**: Microsoft Edge WebView2 Runtime for the embedded browser (preinstalled on current Windows 10/11).
-- **Optional**: Python 3.10+ with `moonshine-voice` and model files for local transcription.
-- **Hardware**: a microphone and playback device for audio features.
+</details>
 
-## Technology stack
-
-| Layer | Technology |
-|---|---|
-| Language | C++20 |
-| Windowing / platform | Win32 |
-| UI | Dear ImGui (vendored in `third_party/imgui`) |
-| Rendering | DirectX 11 |
-| Embedded browser | Microsoft WebView2 |
-| HTTP | WinHTTP |
-| Audio | WASAPI |
-| UI Automation | Windows UI Automation (IUIAutomation) |
-| Speech (local) | Moonshine via `moonshine-voice` worker |
-| Speech (cloud) | Whisper API (Groq / OpenAI) |
-| JSON | nlohmann/json |
-| Credentials | Windows DPAPI |
-| Build | CMake + MSBuild |
-
-## Project architecture
-
-```mermaid
-flowchart TB
-    subgraph App[Application]
-        MW[MainWindow / Dashboard ImGui context]
-        AW[Assistant window / second ImGui context]
-        TRAY[TrayIcon]
-        HK[HotkeyManager]
-    end
-    subgraph UI[UI]
-        AS[AppShell]
-        AU[AssistantUI]
-        IU[InterviewUI]
-        AT[AudioTab]
-    end
-    subgraph AI[AI]
-        AE[AiEngine worker]
-        REG[ProviderRegistry]
-        CRED[CredentialStore DPAPI]
-    end
-    subgraph Core[Core]
-        CM[ConversationManager]
-        CB[ContextBuilder]
-        ATTS[AttachmentSet]
-        CFG[ConfigManager]
-        CAP[ScreenCapture]
-        RES[BackgroundWindowResolver]
-        INS[ScreenInspection]
-    end
-    subgraph Audio[Audio]
-        WAS[WasapiAudioCapture]
-        SEG[UtteranceSegmenter]
-        WH[WhisperTranscriber]
-        ASES[AudioSession]
-    end
-    MW --> AS
-    AW --> AU
-    AU --> IU
-    AU --> AT
-    AT --> ASES
-    ASES --> WAS
-    ASES --> SEG
-    ASES --> WH
-    AU --> AE
-    AE --> REG
-    AE --> CRED
-    AU --> CM
-    AU --> CB
-    AU --> ATTS
-    AU --> CAP
-    CAP --> RES
-    AU --> INS
-    MW --> CFG
-```
-
-Key directories:
-
-```
-src/
-  ai/          AI engine, HTTP transport, credentials, provider adapters
-  audio/       WASAPI capture, VAD segmentation, WAV, Whisper, Audio tab
-  auth/        DPAPI secure storage, Supabase/OAuth clients
-  browser/     WebView2 manager
-  core/        application, config, conversations, context, capture, inspect
-  interview/   Interview Mode (engine, UI, transcript, question detection)
-  renderer/    DirectX 11 renderer and ImGui backend management
-  ui/          Dashboard shell, Assistant, Settings, screens
-  windows/     native Windows diagnostics (processes, windows, devices, network)
-tests/         AiEngineTests.cpp - automated suite
-tools/         moonshine_worker.py - local speech worker
-docs/          architecture, building, configuration, worker protocol
-third_party/   Dear ImGui, nlohmann/json, WebView2 SDK
-```
-
-## Installation
-
-No packaged installer is published yet. Build from source (below) or use the local build output.
-
-## Build instructions
-
-Requirements: Visual Studio 2022 with the "Desktop development with C++" workload, CMake 3.21+, Windows SDK 10.
-
-```powershell
-cmake -S . -B build -A x64
-cmake --build build --config Release --target Answered --parallel 2
-cmake --build build --config Release --target AiEngineTests --parallel 2
-```
-
-The application is written to `build\Release\Answered.exe` and the tests to `build\Release\AiEngineTests.exe`.
-
-Third-party dependencies are vendored under `third_party/`, so no package manager step is required.
-
-## Configuration and API credentials
-
-API keys are entered in the application (Assistant → Configure → API key, or Dashboard → Settings → AI Providers) and stored with Windows DPAPI under `%APPDATA%\Answered\secure\`. They are never written to settings.json, logs or the repository.
-
-There is no `.env` file: the application does not read credentials from environment variables. A local `settings.json` in `%APPDATA%\Answered\` stores non-secret preferences only.
-
-See [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
-
+<a name="shortcuts"></a>
 ## Keyboard shortcuts
-
-All shortcuts are configurable in Dashboard → Settings → Hotkeys.
 
 | Action | Default |
 |---|---|
-| Show / Hide Dashboard | Ctrl+Alt+Space |
-| Show / Hide Assistant | Ctrl+Alt+A |
-| Open Assistant: Ask | Ctrl+Alt+1 |
-| Open Assistant: Browser | Ctrl+Alt+2 |
-| Open Assistant: Interview Mode | Ctrl+Alt+3 |
-| Start Snip | Ctrl+Shift+S |
-| Start Screen Inspect | Ctrl+Shift+I |
-| New Conversation | Ctrl+Alt+N |
-| Stop AI Generation | Ctrl+Alt+X |
-| Start / Pause Interview Session | Ctrl+Alt+R |
-| Answer Last Question | Ctrl+Alt+Enter |
-| Start / Stop Audio Listening | Ctrl+Shift+L |
-| Quit Answered | Ctrl+Alt+Q |
+| Show / Hide Dashboard | `Ctrl+Alt+Space` |
+| Show / Hide Assistant | `Ctrl+Alt+A` |
+| Assistant: Ask | `Ctrl+Alt+1` |
+| Assistant: Browser | `Ctrl+Alt+2` |
+| Assistant: Interview Mode | `Ctrl+Alt+3` |
+| Start Snip | `Ctrl+Shift+S` |
+| Start Screen Inspect | `Ctrl+Shift+I` |
+| New Conversation | `Ctrl+Alt+N` |
+| Stop AI Generation | `Ctrl+Alt+X` |
+| Start / Pause Interview Session | `Ctrl+Alt+R` |
+| Answer Last Question | `Ctrl+Alt+Enter` |
+| Start / Stop Audio Listening | `Ctrl+Shift+L` |
+| Quit | `Ctrl+Alt+Q` |
 
-## Privacy and security
+All are configurable in **Settings → Hotkeys**.
 
-- API keys are protected with Windows DPAPI and never logged.
-- Conversations, profiles and personalization are stored locally under `%APPDATA%\Answered\`.
-- Data leaves the machine only when you send an AI or transcription request to a provider you configured.
-- Screen capture and inspection are explicit, user-initiated, and previewed before attachment.
-- Password and credential controls are excluded from UI Automation inspection.
-- Live interview audio requires an explicit consent acknowledgement; recording status is always visible.
-- File attachments are bounded in size and count; local file paths are never sent to providers.
+<a name="stack"></a>
+## Technology stack
 
-See [SECURITY.md](SECURITY.md).
+<p>
+<img src="https://img.shields.io/badge/C%2B%2B-20-00599C" alt="C++20" />
+<img src="https://img.shields.io/badge/Win32-native-0078D4" alt="Win32" />
+<img src="https://img.shields.io/badge/Dear%20ImGui-UI-2E86AB" alt="Dear ImGui" />
+<img src="https://img.shields.io/badge/DirectX-11-107C10" alt="DirectX 11" />
+<img src="https://img.shields.io/badge/WebView2-browser-0C59A4" alt="WebView2" />
+<img src="https://img.shields.io/badge/WinHTTP-networking-4B5563" alt="WinHTTP" />
+<img src="https://img.shields.io/badge/WASAPI-audio-8A2BE2" alt="WASAPI" />
+<img src="https://img.shields.io/badge/DPAPI-credentials-6B7280" alt="DPAPI" />
+<img src="https://img.shields.io/badge/CMake-build-064F8C" alt="CMake" />
+</p>
 
-## Testing and verification
+<a name="requirements"></a>
+## System requirements
 
-The automated suite is a single console executable covering the engine, providers, credentials, profiles, conversations, context, attachments, capture, inspection, audio processing, transcription client, routing rules and hotkey logic:
+| Requirement | Details |
+|---|---|
+| OS | Windows 10/11, x64 (developed on Windows 11 x64; other versions not verified) |
+| Compiler | Visual Studio 2022, MSVC v143 |
+| Build tools | CMake 3.21+, Windows SDK 10 |
+| Runtime | Microsoft Edge WebView2 Runtime (for the embedded browser) |
+| Optional | Python 3.10+ with `moonshine-voice` and model files for local transcription |
+| Hardware | Microphone and playback device for audio features |
+
+<a name="architecture"></a>
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Windows[Two top-level windows]
+        DASH[Dashboard - ImGui context 1]
+        ASST[Assistant - ImGui context 2]
+    end
+    subgraph Core[Core]
+        APP[Application]
+        CFG[ConfigManager]
+        CONV[ConversationManager]
+        CTX[ContextBuilder]
+        ATT[AttachmentSet]
+        CAP[ScreenCapture + BackgroundWindowResolver + ScreenInspection]
+        HK[HotkeyManager]
+        TRAY[TrayIcon]
+    end
+    subgraph AI[AI]
+        ENG[AiEngine worker]
+        REG[Provider registry]
+        CRED[DPAPI credential store]
+        PROV[7 provider adapters]
+    end
+    subgraph Media[Media]
+        WV[WebView2 x2]
+        WAS[WasapiAudioCapture]
+        SEG[UtteranceSegmenter]
+        WH[WhisperTranscriber]
+    end
+    APP --> DASH
+    APP --> ASST
+    APP --> HK
+    APP --> TRAY
+    APP --> CFG
+    DASH --> CONV
+    ASST --> CONV
+    ASST --> CTX
+    ASST --> ATT
+    ASST --> CAP
+    ASST --> WV
+    ASST --> WAS
+    WAS --> SEG
+    SEG --> WH
+    ASST --> ENG
+    ENG --> REG
+    REG --> PROV
+    ENG --> CRED
+```
+
+<details>
+<summary><b>Directories</b></summary>
+
+```
+src/ai          engine, HTTP, credentials, provider adapters
+src/audio       WASAPI, VAD, WAV, Whisper, Audio tab
+src/auth        DPAPI storage, Supabase/OAuth
+src/browser     WebView2 manager
+src/core        application, config, conversations, context, capture, inspect
+src/interview   Interview Mode engine/UI
+src/renderer    DirectX 11 + ImGui backend
+src/ui          Dashboard shell, Assistant, Settings, screens
+src/windows     native Windows diagnostics
+tests           AiEngineTests.cpp
+tools           moonshine_worker.py
+docs            architecture, building, configuration, worker protocol
+third_party     Dear ImGui, nlohmann/json, WebView2 SDK
+```
+
+</details>
+
+<a name="installation"></a>
+## Installation
+
+No packaged installer is published yet. Build from source (below).
+
+<a name="build"></a>
+## Build
 
 ```powershell
+# Configure (Visual Studio 2022 x64)
+cmake -S . -B build -A x64
+
+# Build the application
+cmake --build build --config Release --target Answered --parallel 2
+
+# Build the automated tests
 cmake --build build --config Release --target AiEngineTests --parallel 2
+
+# Run them
 .\build\Release\AiEngineTests.exe
 ```
 
-Latest recorded run in the accepted build: **1467 checks, 0 failures** (two consecutive runs). See [CHANGELOG.md](CHANGELOG.md) and the local phase reports.
+Dependencies are vendored in `third_party/` - no package manager step.
 
-CI: [`.github/workflows/windows-build.yml`](.github/workflows/windows-build.yml) builds both targets and runs the test executable on `windows-latest`. The workflow has not yet been executed on GitHub.
+<a name="configuration"></a>
+## API credential configuration
 
-## Verification status
+1. Open the Assistant → **Configure** (or Dashboard → **Settings → AI Providers**).
+2. Choose a provider and model.
+3. Paste the API key and press **Save key**.
+4. Optionally press **Test connection**.
+
+Keys are encrypted with Windows DPAPI under `%APPDATA%\Answered\secure\`. They are never written to `settings.json`, logs or this repository. Ollama requires no key.
+
+<a name="security"></a>
+## Privacy & security
+
+- API keys: DPAPI-protected, never logged or displayed.
+- Conversations, profiles and personalization: local `%APPDATA%\Answered\`.
+- Network traffic only when you send an AI/transcription request.
+- Attachments are size/count bounded; local paths are never sent.
+- Capture and inspection are explicit and previewed; password controls are excluded.
+- Live interview audio requires an explicit consent acknowledgement and shows a visible recording state.
+- Please report vulnerabilities privately - see [SECURITY.md](SECURITY.md).
+
+<a name="testing"></a>
+## Testing & verification
 
 | Area | Implemented | Automated-tested | Runtime-tested |
 |---|---|---|---|
-| AI engine, providers, credentials | Yes | Yes | Partially (mocked HTTP; not all live providers) |
-| Conversations, context, attachments | Yes | Yes | Not interactively |
-| Dashboard / Assistant UI | Yes | No (UI) | Yes for window lifecycle |
-| Assistant Browser | Yes | No | Yes (opens, loads HTTPS pages, resizes, survives tab switches) |
-| Snip / Inspect external window | Yes | Capture engine + UIA bounds | Picker interaction not tested |
-| WASAPI mic + loopback | Yes | Device enumeration | Live capture not tested |
-| Whisper transcription | Yes | HTTP path mocked | Live API not tested |
-| Moonshine local transcription | Yes | Worker protocol (mock) | Requires package/model; not tested |
-| Interview Mode | Yes | Pure components | Not interactively |
-| Hotkeys | Yes | Pure logic + persistence | Registration verified |
+| AI engine, providers, credentials | ✅ | ✅ | Partial (mocked HTTP; not all live providers) |
+| Conversations, context, attachments | ✅ | ✅ | Not interactively |
+| Dashboard / Assistant UI | ✅ | - (UI) | Window lifecycle ✅ |
+| Assistant Browser | ✅ | - | Opens, loads HTTPS, resizes, survives tab switches ✅ |
+| Snip / Inspect | ✅ | Capture engine, UIA bounds | Picker interaction not tested |
+| WASAPI mic + loopback | ✅ | Device enumeration | Live capture not tested |
+| Whisper transcription | ✅ | HTTP path mocked | Live API not tested |
+| Moonshine local STT | ✅ | Worker protocol (mock) | Requires package/model |
+| Interview Mode | ✅ | Pure components | Not interactively |
+| Hotkeys | ✅ | Pure logic + persistence | Registration verified |
 
+The automated suite is `tests/AiEngineTests.cpp`; the last accepted Phase 10 run recorded **1467 checks, 0 failures**. CI is configured in [`.github/workflows/windows-build.yml`](.github/workflows/windows-build.yml).
+
+<a name="limitations"></a>
 ## Known limitations
 
 - No installer is published.
-- Live AI provider calls are not verified for every provider/account.
-- Local Moonshine transcription requires a manual Python package and model installation.
-- Gemini audio transcription is not supported.
+- Live AI provider calls are not verified for every provider or account.
+- Local Moonshine transcription needs a manual Python package and model installation.
+- Gemini audio transcription is unsupported.
 - PDF/DOCX extraction is lightweight.
-- TTS playback in Interview Mode is not implemented.
-- WebView2 in the layered Assistant window and multi-monitor DPI behavior need interactive confirmation.
-- The Browser, audio hardware and interview flows cannot run in CI; those tests are marked "not tested" rather than faked.
+- TTS in Interview Mode is not implemented.
+- WebView2 page content and audio hardware behavior require an interactive desktop session.
 
+<a name="roadmap"></a>
 ## Roadmap
 
-- Interactive acceptance pass for browser, capture, audio and interview flows.
-- Packaging and signed installer.
-- Optional local transcription model management UI.
-- More transcription engines (clearly labelled local/cloud).
+- [x] Native dual-window foundation
+- [x] AI engine with seven providers
+- [x] Profiles, conversations, context and attachments
+- [x] Capture, inspection and stability hardening
+- [x] Assistant Browser and Interview Audio (Phase 10)
+- [ ] Interactive acceptance pass for browser/capture/audio flows
+- [ ] Signed installer and release packaging
+- [ ] Optional local model management UI
 
+## Further documentation
+
+- [Architecture](docs/ARCHITECTURE.md) - windows, threading, components and storage.
+- [Building](docs/BUILDING.md) - prerequisites, build commands and troubleshooting.
+- [Configuration](docs/CONFIGURATION.md) - settings, credentials and local data.
+- [Moonshine worker protocol](docs/moonshine_worker_protocol.md) - local speech worker IPC.
+
+<a name="contributing"></a>
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Bug reports use the GitHub issue templates.
+Contributions are welcome - see [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Use the issue templates for bugs and features, and the pull request template for changes. Never commit credentials or personal data.
 
+<a name="license"></a>
 ## License
 
-**No license has been selected yet.** Until a LICENSE file is added, the work is
-copyrighted by its author and all rights are reserved. Do not assume permission
-to reuse or redistribute it. The maintainer must choose and approve a license
-before it can be granted.
+**No license has been selected yet.** Until a `LICENSE` file is added, the work
+is copyrighted by its author and all rights are reserved. The maintainer must
+choose and approve a license before reuse rights can be granted.
 
+<a name="acknowledgements"></a>
 ## Acknowledgements
 
-- [Dear ImGui](https://github.com/ocornut/imgui)
-- [nlohmann/json](https://github.com/nlohmann/json)
-- [Microsoft WebView2 SDK](https://developer.microsoft.com/microsoft-edge/webview2/)
-- [Moonshine Voice](https://github.com/moonshine-ai/moonshine)
+<p>
+  <a href="https://github.com/ocornut/imgui">Dear ImGui</a> ·
+  <a href="https://github.com/nlohmann/json">nlohmann/json</a> ·
+  <a href="https://developer.microsoft.com/microsoft-edge/webview2/">Microsoft WebView2</a> ·
+  <a href="https://github.com/moonshine-ai/moonshine">Moonshine Voice</a>
+</p>
+
+<p align="center"><sub>Built with C++20 on Windows. ⭐ Star the repository if Answered is useful to you.</sub></p>

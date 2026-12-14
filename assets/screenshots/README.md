@@ -1,33 +1,30 @@
 # Screenshots
 
-Genuine application screenshots are not checked in yet. No stock or fabricated
-images are used in this repository.
+Genuine screenshots captured from the running application. No stock images, no
+generated fakes.
 
-## Needed screenshots
+## Available
+
+| File | Shows |
+|---|---|
+| `dashboard-overview.png` | Dashboard overview cards and quick actions |
+| `assistant-chat.png` | Floating Assistant, Chat tab (empty conversation) |
+| `assistant-browser.png` | Floating Assistant, Browser tab toolbar |
+
+## Still needed (please capture and redact)
 
 | File name | Screen | What to show |
 |---|---|---|
-| `dashboard-overview.png` | Dashboard | Overview cards + quick actions |
 | `dashboard-modules.png` | Dashboard -> Modules | Consolidated module list |
-| `assistant-chat.png` | Floating Assistant -> Chat | Header, transcript, composer |
-| `assistant-browser.png` | Floating Assistant -> Browser | Toolbar + a loaded page |
-| `assistant-audio.png` | Floating Assistant -> Audio | Provider status, devices, log |
-| `snip-preview.png` | Snip preview | Captured image + Retake/Confirm/Cancel |
+| `snip-preview.png` | Snip preview | Captured external window + Retake/Confirm/Cancel |
 | `inspect-preview.png` | Inspect preview | Bounded UI text preview |
 | `interview-mode.png` | Interview Mode | Transcript + suggestion card |
+| `audio-tab.png` | Audio | Provider status, devices, transcription log |
 | `hotkeys-settings.png` | Settings -> Hotkeys | Shortcut table |
-
-## How to add them
-
-1. Run the application and open the screen.
-2. Capture only the relevant window.
-3. Redact anything private: conversation text, file names, API keys, device
-   names, window titles of personal applications.
-4. Save as PNG with the file name above in this directory.
-5. Reference it from `README.md` (the screenshots section is ready for it).
 
 ## Rules
 
 - Only real screenshots of the actual application.
-- No API keys, personal documents, real interview content or personal data.
-- Keep images reasonably small (PNG, cropped to the window).
+- Redact conversation text, file names, API keys, device names and window titles of personal applications.
+- Save as PNG, cropped to the window, reasonably small.
+- Reference new files from `README.md`.

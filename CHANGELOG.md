@@ -10,33 +10,29 @@ per-phase reports are kept locally and are not part of this repository.
 ## [Unreleased]
 
 ### Added
-- Assistant sections: Chat, Browser, Interview Mode and Audio.
-- WebView2 browser host inside the floating Assistant (separate user-data folder).
-- Audio tab: dual-source WASAPI capture, RMS utterance segmentation, 16 kHz mono PCM conversion, WAV generation.
-- Whisper transcription client with Groq -> OpenAI provider fallback (Gemini explicitly unsupported).
-- Interviewer-only question routing into the existing AI engine with ContextBuilder personalization.
-- Interview Mode: live transcript with Interviewer/You labels, question detection, AI suggestion card, practice mode, session persistence, settings.
-- Local Moonshine speech-to-text provider through a managed Python worker (see `docs/moonshine_worker_protocol.md`).
-- Configurable global hotkeys (13 actions, record/reset/enable, duplicate and registration-conflict handling).
-- Generic persisted feature settings (`custom_settings` in settings.json).
+- Animated README showcase with self-hosted hero banner, Assistant tour animation and genuine application screenshots.
+- Consolidated module navigation and Dashboard conversations screen (Phase 9E).
+- Interview Mode and Audio tab with WASAPI capture, Whisper client and interviewer-only routing (Phase 10).
+- Local Moonshine worker protocol documentation (`docs/moonshine_worker_protocol.md`).
 
 ### Fixed
-- Assistant Browser sections opened programmatically never rendered (tab-bar/section state desynchronization).
-- Browser errors were not displayed; a Retry action was missing; Enter before the controller was ready produced a spurious error.
-- Snip could capture an occluding window (including Answered) when the capture fallback read the screen; background capture now uses `PrintWindow` only.
-- ImGui context leaked from the window procedure during synchronous message dispatch (crash root cause).
-- Use-after-free when ImGui shut down.
+- Windows CI failure: `src/core/ConversationManager.cpp` was stored as UTF-16 LE with a BOM; GitHub's text checkout mangled it into invalid C++ tokens (C4067/C3872/C4430/C2146/C1003). Converted to UTF-8 with identical content.
+- Assistant Browser sections opened programmatically never rendered (tab/section state desynchronization).
+- Browser asynchronous errors were not displayed and could not be retried.
+- Snip could capture an occluding window (including Answered) through a screen-derived capture fallback; background capture is now `PrintWindow`-only.
+- ImGui context leak from the window procedure and use-after-free at ImGui shutdown.
 - AI worker thread had no exception boundary.
-- Attachment list erased elements during iteration.
-- `GetDIBits` was called on a bitmap still selected into a DC.
-- Application shutdown destroyed the ImGui contexts before the Dashboard UI shut down.
-- Hotkey and audio settings were silently not persisted because `ConfigManager::setSetting` ignored unknown keys.
+- Hotkey and audio settings were not persisted because `ConfigManager::setSetting` ignored unknown keys; generic `custom_settings` storage added.
+
+### Changed
+- Windows CI workflow: concurrency guard, captured test output and artifact upload.
+- `.gitignore` root-anchors `build/` so the vendored WebView2 SDK is not hidden.
 
 ### Security
 - DPAPI credential storage preserved; API keys are never logged or written to settings.
 - Password and credential controls excluded from UI Automation inspection.
 - Background capture can no longer include another application's window.
-- `build/` is now root-anchored in `.gitignore` so the vendored WebView2 SDK is not accidentally hidden.
+- No secret or private file is present in the published tree or its history (see the security audit reports).
 
 ## Development milestones
 
